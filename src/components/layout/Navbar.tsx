@@ -30,7 +30,8 @@ export default function Navbar() {
   };
 
   const links = [
-    { href: "/explore", label: "Explore", icon: Compass },
+    { href: "/explore", label: "India", icon: Compass },
+    { href: "/nepal", label: "Nepal", icon: Mountain },
     { href: "/todo", label: "My Treks", icon: ListChecks },
   ];
 

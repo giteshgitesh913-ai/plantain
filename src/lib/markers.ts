@@ -19,11 +19,11 @@ export const stateMarker = (s: State): TrekMarker => ({
   href: `/states/${s.slug}`,
 });
 
-export const spotMarker = (s: Spot): TrekMarker => ({
+export const spotMarker = (s: Spot, hrefBase = "/states"): TrekMarker => ({
   id: s.slug,
   coords: s.coords,
   title: s.name,
   subtitle: `${LANDFORM_META[s.kind].label.slice(0, -1)} · ${s.difficulty}`,
   color: LANDFORM_META[s.kind].color,
-  href: `/states/${s.stateSlug}/${s.slug}`,
+  href: `${hrefBase}/${s.stateSlug}/${s.slug}`,
 });

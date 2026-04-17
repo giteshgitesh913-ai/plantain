@@ -94,6 +94,15 @@ export const STATES: State[] = [
     terrain: "Himalayan",
   },
   {
+    slug: "jammu-and-kashmir",
+    name: "Jammu & Kashmir",
+    tagline: "Alpine lakes, saffron valleys and the Pir Panjal's snow-fed meadows.",
+    center: [33.7782, 75.3412],
+    zoom: 7,
+    heroImage: HERO_MOUNTAIN,
+    terrain: "Greater & Pir Panjal Himalayas",
+  },
+  {
     slug: "jharkhand",
     name: "Jharkhand",
     tagline: "The Chotanagpur plateau — hills, waterfalls and pine forests.",
@@ -119,6 +128,15 @@ export const STATES: State[] = [
     zoom: 8,
     heroImage: HERO_HILLS,
     terrain: "Tropical Hills",
+  },
+  {
+    slug: "ladakh",
+    name: "Ladakh",
+    tagline: "High cold desert — turquoise lakes, 5000 m passes and Zanskar's frozen river.",
+    center: [34.1526, 77.577],
+    zoom: 7,
+    heroImage: HERO_MOUNTAIN,
+    terrain: "Trans-Himalayan Cold Desert",
   },
   {
     slug: "madhya-pradesh",

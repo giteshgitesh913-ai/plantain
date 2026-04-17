@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, Mountain } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { getState, STATES } from "@/data/states";
 import { getSpotsByState } from "@/data/spots";
-import ClientMap from "@/components/ClientMap";
-import { spotMarker } from "@/lib/markers";
 import LegendPanel from "@/components/LegendPanel";
-import { LANDFORM_META } from "@/lib/landforms";
+import StateExplorer from "@/components/StateExplorer";
+import { DISTRICT_GEOJSON } from "@/lib/geo";
 
 export function generateStaticParams() {
   return STATES.map((s) => ({ slug: s.slug }));
@@ -23,7 +22,7 @@ export default async function StatePage({
 
   const spots = getSpotsByState(slug);
   const kinds = Array.from(new Set(spots.map((s) => s.kind)));
-  const markers = spots.map(spotMarker);
+  const districtGeojson = DISTRICT_GEOJSON[slug];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
@@ -47,7 +46,7 @@ export default async function StatePage({
         </span>
       </div>
 
-      <div className="grid lg:grid-cols-[260px_1fr] gap-6 mb-10">
+      <div className="grid lg:grid-cols-[260px_1fr] gap-6">
         <div className="space-y-4">
           <LegendPanel available={kinds} />
           <div className="bg-card border border-border rounded-2xl p-5">
@@ -71,69 +70,11 @@ export default async function StatePage({
           </div>
         </div>
 
-        <ClientMap
-          center={state.center}
-          zoom={state.zoom}
-          markers={markers}
-          height="560px"
-          minZoom={6}
-          maxZoom={13}
+        <StateExplorer
+          spots={spots}
+          stateSlug={state.slug}
+          districtGeojson={districtGeojson}
         />
-      </div>
-
-      <h2 className="text-xl font-semibold text-white mb-4">
-        Trails &amp; landmarks
-      </h2>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {spots.map((spot, i) => {
-          const meta = LANDFORM_META[spot.kind];
-          return (
-            <Link
-              key={spot.slug}
-              href={`/states/${state.slug}/${spot.slug}`}
-              className="group animate-fade-in"
-              style={{ animationDelay: `${i * 40}ms` }}
-            >
-              <div className="bg-card border border-border rounded-2xl overflow-hidden hover:border-primary/50 transition-all h-full">
-                <div
-                  className="h-24 flex items-center justify-center"
-                  style={{
-                    background: `linear-gradient(135deg, ${meta.color}55, ${meta.color}11)`,
-                  }}
-                >
-                  <Mountain className="w-8 h-8 text-white/80" />
-                </div>
-                <div className="p-5">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span
-                      className="w-2.5 h-2.5 rounded-full"
-                      style={{ background: meta.color }}
-                    />
-                    <span className="text-xs uppercase tracking-wider text-muted font-medium">
-                      {meta.label.slice(0, -1)}
-                    </span>
-                  </div>
-                  <h3 className="text-lg font-semibold text-white mb-1">
-                    {spot.name}
-                  </h3>
-                  <p className="text-sm text-muted leading-relaxed mb-3 line-clamp-2">
-                    {spot.description}
-                  </p>
-                  <div className="flex items-center justify-between text-xs text-muted mb-3">
-                    <span>Difficulty: {spot.difficulty}</span>
-                    {spot.altitudeMeters ? (
-                      <span>{spot.altitudeMeters} m</span>
-                    ) : null}
-                  </div>
-                  <div className="flex items-center gap-2 text-sm text-primary font-medium">
-                    View details
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition" />
-                  </div>
-                </div>
-              </div>
-            </Link>
-          );
-        })}
       </div>
     </div>
   );

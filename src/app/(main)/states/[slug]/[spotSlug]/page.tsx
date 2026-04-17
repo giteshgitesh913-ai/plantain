@@ -6,17 +6,16 @@ import {
   MapPin,
   Mountain,
   Plane,
-  Star,
   Train,
   Car,
   Share2,
 } from "lucide-react";
 import { getState } from "@/data/states";
 import { getSpot, SPOTS } from "@/data/spots";
-import { getCompaniesForSpot, getReviewsForCompany } from "@/data/companies";
 import ClientMap from "@/components/ClientMap";
 import { spotMarker } from "@/lib/markers";
 import { LANDFORM_META } from "@/lib/landforms";
+import { DISTRICT_GEOJSON } from "@/lib/geo";
 import AddToTrekList from "@/components/AddToTrekList";
 
 export function generateStaticParams() {
@@ -33,8 +32,8 @@ export default async function SpotPage({
   const spot = getSpot(slug, spotSlug);
   if (!state || !spot) notFound();
 
-  const companies = getCompaniesForSpot(spot.slug);
   const meta = LANDFORM_META[spot.kind];
+  const districtGeojson = DISTRICT_GEOJSON[slug];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
@@ -110,19 +109,19 @@ export default async function SpotPage({
             </p>
           </section>
 
-          <section>
-            <h2 className="text-lg font-semibold text-white mb-3">
-              Pinpoint on map
-            </h2>
-            <ClientMap
-              center={spot.coords}
-              zoom={11}
-              markers={[spotMarker(spot)]}
-              height="380px"
-              minZoom={7}
-              maxZoom={15}
-            />
-          </section>
+          {districtGeojson && (
+            <section>
+              <h2 className="text-lg font-semibold text-white mb-3">
+                Pinpoint on map
+              </h2>
+              <ClientMap
+                geojsonUrl={districtGeojson}
+                nameProp="district"
+                markers={[spotMarker(spot)]}
+                height="380px"
+              />
+            </section>
+          )}
 
           {/* Photos */}
           <section>
@@ -186,78 +185,6 @@ export default async function SpotPage({
         </aside>
       </div>
 
-      {/* Companies */}
-      <section>
-        <h2 className="text-xl font-semibold text-white mb-4">
-          Organisers running this trek
-        </h2>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {companies.map((c) => {
-            const reviews = getReviewsForCompany(c.id);
-            return (
-              <div
-                key={c.id}
-                className="bg-card border border-border rounded-2xl p-5 hover:border-primary/50 transition"
-              >
-                <div className="flex items-start justify-between mb-3">
-                  <h3 className="text-lg font-semibold text-white">{c.name}</h3>
-                  <div className="flex items-center gap-1 text-warning text-sm">
-                    <Star className="w-4 h-4 fill-current" />
-                    {c.rating.toFixed(1)}
-                  </div>
-                </div>
-                <div className="text-2xl font-bold text-primary mb-1">
-                  ₹{c.priceInr.toLocaleString("en-IN")}
-                </div>
-                <div className="text-xs text-muted mb-4">
-                  {c.durationDays} days · {c.reviewsCount.toLocaleString("en-IN")}{" "}
-                  reviews
-                </div>
-                <ul className="space-y-1.5 mb-4">
-                  {c.highlights.map((h) => (
-                    <li
-                      key={h}
-                      className="text-sm text-foreground/80 flex items-center gap-2"
-                    >
-                      <span className="w-1 h-1 rounded-full bg-primary" />
-                      {h}
-                    </li>
-                  ))}
-                </ul>
-                {reviews.length > 0 && (
-                  <div className="pt-4 border-t border-border space-y-3">
-                    {reviews.slice(0, 2).map((r) => (
-                      <div key={r.id}>
-                        <div className="flex items-center gap-2 text-xs text-muted mb-1">
-                          <span className="text-foreground font-medium">
-                            {r.author}
-                          </span>
-                          <span>·</span>
-                          <span className="flex items-center gap-0.5 text-warning">
-                            {Array.from({ length: r.rating }).map((_, i) => (
-                              <Star key={i} className="w-3 h-3 fill-current" />
-                            ))}
-                          </span>
-                        </div>
-                        <p className="text-sm text-foreground/80 leading-relaxed">
-                          &ldquo;{r.text}&rdquo;
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        {companies.length === 0 && (
-          <div className="text-center py-12 bg-card border border-border rounded-2xl">
-            <p className="text-muted">
-              No organisers registered for this trail yet.
-            </p>
-          </div>
-        )}
-      </section>
     </div>
   );
 }
