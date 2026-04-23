@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ListChecks } from "lucide-react";
 import { createServerSupabaseClient } from "@/lib/supabase-server";
-import TrekList from "@/components/TrekList";
+import TodoExplorer from "@/components/TodoExplorer";
 
 export default async function TodoPage() {
   const supabase = await createServerSupabaseClient();
@@ -15,7 +15,7 @@ export default async function TodoPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
       <div className="flex items-center gap-3 mb-8">
         <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
           <ListChecks className="w-6 h-6 text-primary" />
@@ -25,13 +25,13 @@ export default async function TodoPage() {
             My Treks
           </h1>
           <p className="text-muted">
-            Your personal trek bucket list — mark completed and upload summit
-            photos.
+            Your dream destinations on the map — pick a state to mark summits
+            off.
           </p>
         </div>
       </div>
 
-      <TrekList />
+      <TodoExplorer />
 
       <p className="text-xs text-muted mt-6 text-center">
         Want to add more? <Link href="/explore" className="text-primary">Browse the map</Link>.

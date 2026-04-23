@@ -15,6 +15,9 @@ type Props = {
   geojsonUrl: string;
   nameProp: string;
   getFeatureHref?: (name: string) => string | null;
+  onFeatureSelect?: (name: string) => void;
+  isFeatureActive?: (name: string) => boolean;
+  activeKey?: string | null;
   markers?: TrekMarker[];
   height?: string;
   showLabels?: boolean;
@@ -36,6 +39,9 @@ export default function TrekMap({
   geojsonUrl,
   nameProp,
   getFeatureHref,
+  onFeatureSelect,
+  isFeatureActive,
+  activeKey,
   markers = [],
   height = "500px",
   showLabels = true,
@@ -44,6 +50,12 @@ export default function TrekMap({
   const mapRef = useRef<LeafletMap | null>(null);
   const polyLayerRef = useRef<LGeoJSON | null>(null);
   const markerLayerRef = useRef<LayerGroup | null>(null);
+  const onSelectRef = useRef(onFeatureSelect);
+  const activeRef = useRef(isFeatureActive);
+  const hrefRef = useRef(getFeatureHref);
+  onSelectRef.current = onFeatureSelect;
+  activeRef.current = isFeatureActive;
+  hrefRef.current = getFeatureHref;
   const router = useRouter();
   const [loading, setLoading] = useState(true);
 
@@ -77,12 +89,16 @@ export default function TrekMap({
       const gj = L.geoJSON(geojson, {
         style: (feature) => {
           const name = (feature?.properties?.[nameProp] ?? "") as string;
-          const href = getFeatureHref?.(name) ?? null;
+          const href = hrefRef.current?.(name) ?? null;
+          const interactive = hrefRef.current
+            ? !!href
+            : !!onSelectRef.current;
+          const active = activeRef.current?.(name) ?? false;
           return {
             fillColor: PALETTE[hashIndex(name, PALETTE.length)],
             color: "#ffffff",
-            weight: 1.6,
-            fillOpacity: href ? 1 : 0.55,
+            weight: active ? 2.8 : 1.6,
+            fillOpacity: active ? 1 : interactive ? 1 : 0.35,
           };
         },
         onEachFeature: (feature, layer) => {
@@ -95,8 +111,11 @@ export default function TrekMap({
             });
           }
 
-          const href = getFeatureHref?.(name) ?? null;
-          if (href) {
+          const href = hrefRef.current?.(name) ?? null;
+          const interactive = hrefRef.current
+            ? !!href
+            : !!onSelectRef.current;
+          if (interactive) {
             const path = layer as Path;
             layer.on("mouseover", () => {
               path.setStyle({ weight: 2.4, color: "#ffffff", fillOpacity: 1 });
@@ -105,7 +124,12 @@ export default function TrekMap({
             layer.on("mouseout", () => {
               gj.resetStyle(path);
             });
-            layer.on("click", () => router.push(href));
+            layer.on("click", () => {
+              const cb = onSelectRef.current;
+              const h = hrefRef.current?.(name) ?? null;
+              if (cb) cb(name);
+              else if (h) router.push(h);
+            });
             const el = (path as unknown as { getElement?: () => HTMLElement })
               .getElement?.();
             if (el) el.style.cursor = "pointer";
@@ -142,6 +166,10 @@ export default function TrekMap({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [geojsonUrl, nameProp, JSON.stringify(markers.map((m) => m.id))]);
+
+  useEffect(() => {
+    polyLayerRef.current?.resetStyle();
+  }, [activeKey]);
 
   useEffect(() => {
     return () => {
