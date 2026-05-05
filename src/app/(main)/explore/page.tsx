@@ -42,8 +42,7 @@ export default function ExplorePage() {
           height="600px"
           getFeatureHref={(name) => {
             const slug = stateNameToSlug(name);
-            if (!slug) return null;
-            return liveSlugs.has(slug) ? `/states/${slug}` : null;
+            return slug ? `/states/${slug}` : null;
           }}
         />
       </div>

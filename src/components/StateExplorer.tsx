@@ -6,6 +6,7 @@ import { ArrowRight, Mountain } from "lucide-react";
 import ClientMap from "@/components/ClientMap";
 import { LANDFORM_META, LANDFORM_ORDER } from "@/lib/landforms";
 import { spotMarker } from "@/lib/markers";
+import { stateNameToSlug } from "@/lib/geo";
 import type { Spot, LandformKind } from "@/types/database";
 
 type Props = {
@@ -37,12 +38,22 @@ export default function StateExplorer({
 
   return (
     <div className="space-y-6">
-      {districtGeojson && (
+      {districtGeojson ? (
         <ClientMap
           geojsonUrl={districtGeojson}
           nameProp="district"
           markers={filtered.map((s) => spotMarker(s, spotHrefBase))}
           height="600px"
+        />
+      ) : (
+        <ClientMap
+          geojsonUrl="/geo/india-states.geojson"
+          nameProp="ST_NM"
+          markers={filtered.map((s) => spotMarker(s, spotHrefBase))}
+          height="600px"
+          isFeatureActive={(name) => stateNameToSlug(name) === stateSlug}
+          activeKey={stateSlug}
+          showLabels={false}
         />
       )}
 

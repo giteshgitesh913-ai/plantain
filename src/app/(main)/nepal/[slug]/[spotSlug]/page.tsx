@@ -9,9 +9,12 @@ import {
   Train,
   Car,
   Share2,
+  Sparkles,
+  ArrowRight,
 } from "lucide-react";
 import { getNepalProvince } from "@/data/nepal-provinces";
 import { getNepalSpot, NEPAL_SPOTS } from "@/data/nepal-spots";
+import { hasTrek, getNepalTrek } from "@/data/nepal-itineraries";
 import ClientMap from "@/components/ClientMap";
 import { spotMarker } from "@/lib/markers";
 import { LANDFORM_META } from "@/lib/landforms";
@@ -34,6 +37,9 @@ export default async function NepalSpotPage({
 
   const meta = LANDFORM_META[spot.kind];
   const districtGeojson = NEPAL_DISTRICT_GEOJSON[slug];
+  const trek = hasTrek(spotSlug) ? getNepalTrek(spotSlug) : null;
+  const recommendedRoute =
+    trek?.routes.find((r) => r.recommended) ?? trek?.routes[0];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
@@ -96,6 +102,48 @@ export default async function NepalSpotPage({
           </div>
         </div>
       </div>
+
+      {trek && recommendedRoute && (
+        <Link
+          href={`/nepal/${province.slug}/${spot.slug}/plan`}
+          className="group block mb-8 relative overflow-hidden rounded-2xl border border-primary/40 bg-gradient-to-br from-primary/15 via-card to-accent/15 hover:border-primary/70 transition-all"
+        >
+          <div
+            className="absolute inset-0 opacity-50 pointer-events-none"
+            style={{
+              background:
+                "radial-gradient(ellipse 600px 200px at 80% 50%, rgba(34,197,94,0.25), transparent), radial-gradient(ellipse 400px 200px at 0% 100%, rgba(168,85,247,0.2), transparent)",
+            }}
+          />
+          <div className="relative p-5 sm:p-6 flex items-center gap-4 sm:gap-5">
+            <div className="flex-shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-primary/20 border border-primary/40 flex items-center justify-center">
+              <Sparkles className="w-7 h-7 text-primary" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-[11px] uppercase tracking-wider text-primary font-semibold mb-1">
+                {trek.routes.length} route options · pick what fits you
+              </div>
+              <h3 className="text-lg sm:text-xl font-bold text-white mb-1">
+                Plan {spot.name} day-by-day
+              </h3>
+              <p className="text-sm text-muted line-clamp-2">
+                From {recommendedRoute.totalDays} days /{" "}
+                {recommendedRoute.totalDistanceKm} km up to{" "}
+                {Math.max(...trek.routes.map((r) => r.totalDays))} days · max{" "}
+                {Math.max(
+                  ...trek.routes.map((r) => r.maxAltitudeMeters)
+                ).toLocaleString()}{" "}
+                m · village stops, distances, acclimatization tips
+              </p>
+            </div>
+            <div className="hidden sm:flex flex-shrink-0 items-center gap-2 px-4 py-2.5 bg-primary text-white rounded-xl font-semibold text-sm group-hover:bg-primary-hover transition">
+              Open planner
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition" />
+            </div>
+            <ArrowRight className="sm:hidden w-5 h-5 text-primary group-hover:translate-x-1 transition flex-shrink-0" />
+          </div>
+        </Link>
+      )}
 
       <div className="grid lg:grid-cols-[1fr_360px] gap-6 mb-10">
         <div className="space-y-6">
